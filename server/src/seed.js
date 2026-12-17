@@ -124,17 +124,19 @@ async function seed() {
   const email = (process.env.ADMIN_EMAIL || 'admin@dinesh.com').toLowerCase();
   const password = process.env.ADMIN_PASSWORD || 'admin123';
 
+  const hash = await bcrypt.hash(password, 10);
   let admin = await Admin.findOne({ email });
   if (!admin) {
-    const hash = await bcrypt.hash(password, 10);
     admin = await Admin.create({
       email,
       password: hash,
       name: 'Dinesh Admin',
     });
-    console.log(`Admin created: ${email} / ${password}`);
+    console.log(`Admin created: ${email}`);
   } else {
-    console.log(`Admin already exists: ${email}`);
+    admin.password = hash;
+    await admin.save();
+    console.log(`Admin password synced from ADMIN_PASSWORD for: ${email}`);
   }
 
   await SiteContent.findOneAndUpdate(
