@@ -11,32 +11,28 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     title: 'Architectural Visualisation',
     detail:
       'Exterior and interior stills that communicate massing, materials and daylight with clarity for clients and stakeholders.',
-    image:
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&h=900&q=85',
+    image: '/work/villa-01.webp',
   },
   {
     slug: 'interior-look-development',
     title: 'Interior Look Development',
     detail:
       'Furniture layout, material storytelling and mood lighting crafted for residential, hospitality and commercial spaces.',
-    image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&h=900&q=85',
+    image: '/work/home-07.webp',
   },
   {
     slug: 'environment-set-dressing',
     title: 'Environment & Set Dressing',
     detail:
       'Context landscapes, props and atmosphere that place architecture into a believable living world.',
-    image:
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&h=900&q=85',
+    image: '/work/sunrise-01.webp',
   },
   {
     slug: 'walkthrough-cinematic',
     title: 'Walkthrough & Cinematic Still Frames',
     detail:
       'Camera composition, keyframe motion and polished frames ready for presentations, reels and marketing.',
-    image:
-      'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&h=900&q=85',
+    image: '/work/vehicle-four-view-01.webp',
   },
 ]
 

@@ -4,6 +4,8 @@ export interface Project {
   category: string
   description: string
   image: string
+  images?: string[]
+  software?: string
   featured: boolean
   order: number
   published: boolean

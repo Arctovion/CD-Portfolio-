@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { api, mediaUrl } from '../api/client'
 import { Navbar } from '../components/portfolio/Navbar'
 import { FloatingActions } from '../components/portfolio/FloatingActions'
+import { Lightbox } from '../components/portfolio/Lightbox'
 import { Reveal } from '../components/portfolio/Reveal'
 import {
   getCategoryBySlug,
@@ -11,6 +12,7 @@ import {
   type WorkCategory,
 } from '../data/categories'
 import { demoImageFor } from '../data/demoProjects'
+import { galleryForProject, toDemoProjects } from '../data/portfolioProjects'
 import type { Project, SiteContent } from '../types'
 
 export default function CategoryPage() {
@@ -19,6 +21,7 @@ export default function CategoryPage() {
   const [projects, setProjects] = useState<Project[]>([])
   const [brand, setBrand] = useState('DINESH.C')
   const [loading, setLoading] = useState(true)
+  const [lightbox, setLightbox] = useState<{ project: Project; index: number } | null>(null)
 
   useEffect(() => {
     let active = true
@@ -26,10 +29,12 @@ export default function CategoryPage() {
     Promise.all([api.getProjects(), api.getContent()])
       .then(([list, content]: [Project[], SiteContent]) => {
         if (!active) return
-        setProjects(list)
+        setProjects(list.length ? list : toDemoProjects())
         setBrand(content.brand || 'DINESH.C')
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setProjects(toDemoProjects())
+      })
       .finally(() => {
         if (active) setLoading(false)
       })
@@ -84,31 +89,49 @@ export default function CategoryPage() {
                 {loading
                   ? 'Loading projects...'
                   : filtered.length
-                    ? `${filtered.length} live project${filtered.length > 1 ? 's' : ''} mapped from admin.`
+                    ? `${filtered.length} project set${filtered.length > 1 ? 's' : ''} — click any render to open the gallery.`
                     : 'No projects mapped yet. Add projects in admin with this category.'}
               </p>
             </div>
 
             <div className="work-grid-fixed">
-              {filtered.map((project, index) => (
-                <Reveal key={project._id} delay={index * 0.05}>
-                  <article className="project-card">
-                    <div className="project-media">
-                      <img
-                        src={project.image ? mediaUrl(project.image) : demoImageFor(index)}
-                        alt={project.title}
-                        loading="lazy"
-                      />
-                      <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
-                    </div>
-                    <div className="project-body">
-                      <small>{project.category}</small>
-                      <h3>{project.title}</h3>
-                      <p className="muted">{project.description}</p>
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
+              {filtered.map((project, index) => {
+                const gallery = galleryForProject(project)
+                const cover = gallery[0]
+                  ? mediaUrl(gallery[0])
+                  : project.image
+                    ? mediaUrl(project.image)
+                    : demoImageFor(index)
+                return (
+                  <Reveal key={project._id} delay={index * 0.05}>
+                    <article className="project-card project-card-clickable">
+                      <button
+                        type="button"
+                        className="project-media"
+                        onClick={() => setLightbox({ project, index: 0 })}
+                      >
+                        <img src={cover} alt={project.title} loading="lazy" />
+                        <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
+                        {gallery.length > 1 && (
+                          <span className="project-count">{gallery.length} renders</span>
+                        )}
+                      </button>
+                      <div className="project-body">
+                        <small>{project.category}</small>
+                        <h3>{project.title}</h3>
+                        <p className="muted">{project.description}</p>
+                        <button
+                          type="button"
+                          className="project-btn inline"
+                          onClick={() => setLightbox({ project, index: 0 })}
+                        >
+                          Open gallery <ArrowUpRight size={14} />
+                        </button>
+                      </div>
+                    </article>
+                  </Reveal>
+                )
+              })}
             </div>
 
             {!loading && filtered.length === 0 && (
@@ -141,6 +164,17 @@ export default function CategoryPage() {
           </div>
         </section>
       </main>
+
+      {lightbox && (
+        <Lightbox
+          open
+          title={lightbox.project.title}
+          images={galleryForProject(lightbox.project)}
+          index={lightbox.index}
+          onClose={() => setLightbox(null)}
+          onIndexChange={(index) => setLightbox((current) => (current ? { ...current, index } : null))}
+        />
+      )}
     </>
   )
 }

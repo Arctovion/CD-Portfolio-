@@ -9,10 +9,10 @@ export const SERVICES = WORK_CATEGORIES.map(({ title, detail, slug, image }) => 
 }))
 
 export const HIGHLIGHTS = [
-  { value: '02+', label: 'Years professional experience' },
-  { value: '40+', label: 'Visualisation frames delivered' },
-  { value: '02', label: 'Studios collaborated with' },
-  { value: '100%', label: 'Focus on presentation quality' },
+  { value: '03+', label: 'Years professional experience' },
+  { value: '06', label: 'Featured project sets' },
+  { value: '34+', label: 'Presentation-ready renders' },
+  { value: 'Chennai', label: 'Based in India' },
 ]
 
 export const TESTIMONIALS = [
@@ -46,7 +46,7 @@ export const TOOL_GROUPS = [
 ]
 
 export const FEATURED_STORY = {
-  title: 'From massing to mood',
+  title: 'From the first model to the final frame',
   subtitle: 'A typical visualisation journey',
   body: 'Every project starts with intent — drawings, references and the story the space should tell. Geometry is refined, materials are developed with physical response in mind, then lighting and camera work lock the emotional tone before final polish.',
   points: [
@@ -54,6 +54,5 @@ export const FEATURED_STORY = {
     'Accurate modelling with presentation-ready topology',
     'Believable materials, soft lighting and strong composition',
   ],
-  image:
-    'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=80',
+  image: '/work/residence-04.webp',
 }

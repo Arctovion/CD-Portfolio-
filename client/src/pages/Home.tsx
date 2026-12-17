@@ -6,7 +6,9 @@ import { api, mediaUrl } from '../api/client'
 import { Navbar } from '../components/portfolio/Navbar'
 import { Reveal } from '../components/portfolio/Reveal'
 import { FloatingActions } from '../components/portfolio/FloatingActions'
-import { DEMO_IMAGES, HERO_DEMO, demoImageFor } from '../data/demoProjects'
+import { Lightbox } from '../components/portfolio/Lightbox'
+import { HERO_DEMO, demoImageFor } from '../data/demoProjects'
+import { galleryForProject, toDemoProjects } from '../data/portfolioProjects'
 import {
   FEATURED_STORY,
   HIGHLIGHTS,
@@ -18,31 +20,40 @@ import type { Project, SiteContent } from '../types'
 
 const fallbackContent: SiteContent = {
   brand: 'DINESH.C',
-  role: '3D Artist · 3D Visualisation Artist',
-  headline: 'DESIGNING SPACES. BUILDING WORLDS.',
-  lead: 'I create architectural visualisations, realistic 3D scenes and immersive environments through modelling, materials, lighting and cinematic composition.',
+  role: '3D Artist · Architectural Visualisation',
+  headline: 'SPACES SHAPED. THREE DIMENSIONS.',
+  lead:
+    'I’m Dinesh C, a 3D Artist and Generalist creating architectural exteriors, residential interiors, commercial spaces and 3D vehicle presentations. I work across modelling, materials, lighting, environment setup and rendering.',
   about:
-    'I am a 3D Artist and 3D Visualisation Artist with professional experience in 3D modelling, architectural visual tours, interior and exterior visualisations, and presentation-ready renders. I care about how a space feels — not only how it looks.',
+    'I’m a 3D Artist with experience in product visualisation and architectural/interior visualisation. My workflow includes understanding the brief, modelling, UV preparation, material creation, lighting, environment setup, camera composition and final rendering.',
   aboutFocus:
-    'I aim to communicate design intent with believable materials, considered lighting, strong composition and attention to detail that holds up in client presentations.',
+    'I enjoy combining technical accuracy with clear visual storytelling to create polished images and walkthroughs for client presentations.',
   skills: [
     'Blender',
-    '3ds Max',
-    'SketchUp',
     'Unreal Engine',
     'D5 Render',
+    'SketchUp',
+    '3ds Max',
     'Substance Painter',
-    'Lighting',
+    'Substance Sampler',
+    'Gaea 2.0',
+    'Adobe Photoshop',
+    'After Effects',
+    'Premiere Pro',
     'Environment Creation',
+    '3D Modelling',
+    'UVs & Texturing',
+    'Materials & Lighting',
+    'Keyframe Animation',
   ],
   experience: [
     {
       date: 'FEB 2025 — OCT 2026',
       title: '3D Generalist',
-      company: 'Amora Media Production Pvt Ltd',
+      company: 'Amora Media Production Pvt. Ltd.',
       points: [
-        'Created 3D visual tours and interior / exterior visualisations for client presentations.',
-        'Produced realistic renders and walkthroughs with attention to detail and accuracy.',
+        '3D visual tours, interior and exterior visualisation, renders and walkthroughs.',
+        'Produced realistic presentation imagery with attention to detail and accuracy.',
         'Focused on immersive quality and polished visual communication.',
       ],
     },
@@ -51,15 +62,13 @@ const fallbackContent: SiteContent = {
       title: 'Junior 3D Artist',
       company: 'Zealous Service',
       points: [
-        'Optimised low-poly and high-poly models for e-commerce visualisation.',
-        'Worked on texturing, lighting and rendering for realistic assets.',
-        'Prepared AR / VR-ready models to quality and performance requirements.',
+        'Product visualisation assets, modelling optimisation, texturing, lighting and rendering.',
+        'Prepared production-ready assets for e-commerce and presentation use.',
       ],
     },
   ],
   education: [
     { title: 'B.Sc. Advanced Animation', detail: 'Dr. M.G.R. Educational and Research Institute · 2023' },
-    { title: 'HSC', detail: 'Lamech Matriculation Higher Secondary School · 2020' },
   ],
   process: [
     { step: '01', title: 'Understand', detail: 'Review brief, references, drawings and design intent.' },
@@ -69,13 +78,15 @@ const fallbackContent: SiteContent = {
     { step: '05', title: 'Light & Compose', detail: 'Establish mood, lighting and clear camera framing.' },
     { step: '06', title: 'Render & Polish', detail: 'Review, refine and prepare presentation-ready output.' },
   ],
-  email: 'dammydinesh1@gmail.com',
+  email: 'dineshvisuals05@gmail.com',
   phone: '+91 7200204059',
-  location: 'Maduravoyal, Chennai, India',
-  heroImage: '',
+  location: 'Chennai, India',
+  heroImage: HERO_DEMO,
 }
 
 function projectImage(project: Project, index: number) {
+  const gallery = galleryForProject(project)
+  if (gallery[0]) return mediaUrl(gallery[0])
   if (project.image) return mediaUrl(project.image)
   return demoImageFor(index)
 }
@@ -85,6 +96,7 @@ export default function Home() {
   const [projects, setProjects] = useState<Project[]>([])
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [lightbox, setLightbox] = useState<{ project: Project; index: number } | null>(null)
   const { scrollYProgress } = useScroll()
   const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
@@ -101,10 +113,10 @@ export default function Home() {
           education: site.education?.length ? site.education : fallbackContent.education,
           process: site.process?.length ? site.process : fallbackContent.process,
         })
-        setProjects(list.length ? list : demoFallbackProjects())
+        setProjects(list.length ? list : toDemoProjects())
       })
       .catch(() => {
-        if (active) setProjects(demoFallbackProjects())
+        if (active) setProjects(toDemoProjects())
       })
     return () => {
       active = false
@@ -235,32 +247,69 @@ export default function Home() {
               <div className="section-head">
                 <div>
                   <span className="num">01 / SELECTED WORK</span>
-                  <h2>Projects that shape atmosphere</h2>
+                  <h2>A closer look at my work</h2>
                 </div>
                 <p className="muted section-intro">
-                  A focused selection of architectural and interior visualisation studies — built around
-                  material honesty, light and clear storytelling.
+                  Architectural and interior visualisation projects. Select any render to view it full
+                  size, or open a complete project gallery.
                 </p>
               </div>
             </Reveal>
           </div>
 
-          <div className="work-grid-fixed">
-            {projects.map((project, index) => (
-              <Reveal key={project._id} delay={index * 0.05}>
-                <article className="project-card">
-                  <div className="project-media">
-                    <img src={projectImage(project, index)} alt={project.title} loading="lazy" />
-                    <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
-                  </div>
-                  <div className="project-body">
-                    <small>{project.category}</small>
-                    <h3>{project.title}</h3>
-                    <p className="muted">{project.description}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+          <div className="project-showcase">
+            {projects.map((project, index) => {
+              const gallery = galleryForProject(project)
+              const cover = projectImage(project, index)
+              const mini1 = gallery[1] ? mediaUrl(gallery[1]) : cover
+              const mini2 = gallery[2] ? mediaUrl(gallery[2]) : cover
+              const count = gallery.length || 1
+              return (
+                <Reveal key={project._id} delay={index * 0.04}>
+                  <article className="project-row">
+                    <div className="project-copy">
+                      <div className="project-number">
+                        {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                      </div>
+                      <div className="project-type">{project.category}</div>
+                      <h3>{project.title}</h3>
+                      <p className="project-desc">{project.description}</p>
+                      {project.software && <div className="project-tools">{project.software}</div>}
+                      <button
+                        type="button"
+                        className="project-btn"
+                        onClick={() => setLightbox({ project, index: 0 })}
+                      >
+                        View all {count} renders <ArrowUpRight size={16} />
+                      </button>
+                    </div>
+                    <div className="project-visual">
+                      <button
+                        type="button"
+                        className="project-main"
+                        onClick={() => setLightbox({ project, index: 0 })}
+                      >
+                        <img src={cover} alt={project.title} loading="lazy" />
+                      </button>
+                      <button
+                        type="button"
+                        className="project-mini"
+                        onClick={() => setLightbox({ project, index: Math.min(1, count - 1) })}
+                      >
+                        <img src={mini1} alt="" loading="lazy" />
+                      </button>
+                      <button
+                        type="button"
+                        className="project-mini"
+                        onClick={() => setLightbox({ project, index: Math.min(2, count - 1) })}
+                      >
+                        <img src={mini2} alt="" loading="lazy" />
+                      </button>
+                    </div>
+                  </article>
+                </Reveal>
+              )
+            })}
           </div>
         </section>
 
@@ -572,71 +621,17 @@ export default function Home() {
           <a href="#home">Back to top</a>
         </div>
       </footer>
+
+      {lightbox && (
+        <Lightbox
+          open
+          title={`${lightbox.project.title}`}
+          images={galleryForProject(lightbox.project)}
+          index={lightbox.index}
+          onClose={() => setLightbox(null)}
+          onIndexChange={(index) => setLightbox((current) => (current ? { ...current, index } : null))}
+        />
+      )}
     </>
   )
-}
-
-function demoFallbackProjects(): Project[] {
-  return [
-    {
-      _id: 'demo-1',
-      title: 'Coastal Residence Exterior',
-      category: 'Architectural Visualisation',
-      description: 'Facade materials, soft daylight and landscaped context for a modern coastal villa.',
-      image: DEMO_IMAGES[0],
-      featured: true,
-      order: 1,
-      published: true,
-    },
-    {
-      _id: 'demo-2',
-      title: 'Warm Minimal Living Room',
-      category: 'Interior Look Development',
-      description: 'Material-driven interior with layered lighting and refined furniture composition.',
-      image: DEMO_IMAGES[1],
-      featured: true,
-      order: 2,
-      published: true,
-    },
-    {
-      _id: 'demo-3',
-      title: 'Concrete Courtyard Study',
-      category: 'Architectural Visualisation',
-      description: 'Massing, shadow play and tactile concrete surfaces under evening ambience.',
-      image: DEMO_IMAGES[2],
-      featured: false,
-      order: 3,
-      published: true,
-    },
-    {
-      _id: 'demo-4',
-      title: 'Open Kitchen Concept',
-      category: 'Interior Look Development',
-      description: 'Cabinetry detailing, natural light shafts and lifestyle-ready camera framing.',
-      image: DEMO_IMAGES[3],
-      featured: false,
-      order: 4,
-      published: true,
-    },
-    {
-      _id: 'demo-5',
-      title: 'Hillside Pavilion',
-      category: 'Environment & Set Dressing',
-      description: 'Environment dressing, topography and cinematic dusk lighting for a pavilion scene.',
-      image: DEMO_IMAGES[4],
-      featured: true,
-      order: 5,
-      published: true,
-    },
-    {
-      _id: 'demo-6',
-      title: 'Boutique Lounge Atmosphere',
-      category: 'Walkthrough & Cinematic Still Frames',
-      description: 'Mood, materials and accent lighting developed for a boutique hospitality space.',
-      image: DEMO_IMAGES[5],
-      featured: false,
-      order: 6,
-      published: true,
-    },
-  ]
 }

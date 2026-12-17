@@ -5,69 +5,113 @@ import Admin from './models/Admin.js';
 import SiteContent from './models/SiteContent.js';
 import Project from './models/Project.js';
 
-const DEMO_IMAGES = [
-  'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&h=900&q=85',
-  'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&h=900&q=85',
-  'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1400&h=900&q=85',
-  'https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1400&h=900&q=85',
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&h=900&q=85',
-  'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&h=900&q=85',
-];
-
-const HERO_DEMO =
-  'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=2200&h=1400&q=85';
+const HERO = '/work/villa-01.webp';
 
 const sampleProjects = [
   {
-    title: 'Coastal Residence Exterior',
+    title: 'Contemporary Villa',
     category: 'Architectural Visualisation',
-    description: 'Facade materials, soft daylight and landscaped context for a modern coastal villa.',
-    image: DEMO_IMAGES[0],
+    description:
+      'A modern two-storey residence featuring warm timber cladding, stone textures, a balcony and carefully layered facade elements.',
+    software: 'Exterior modelling · Materials · Lighting · Rendering',
+    image: '/work/villa-01.webp',
+    images: ['/work/villa-01.webp', '/work/villa-02.webp', '/work/villa-03.webp'],
     featured: true,
     order: 1,
     published: true,
   },
   {
-    title: 'Urban Facade Study',
+    title: 'Modern Minimal Residence',
     category: 'Architectural Visualisation',
-    description: 'Clean massing, glass reflections and street-level context for presentation boards.',
-    image: DEMO_IMAGES[2],
-    featured: false,
+    description:
+      'A clean residential facade study with strong vertical frames, contrasting textures, a front boundary wall and a detailed entry gate.',
+    software: 'Facade visualisation · Scene composition · Rendering',
+    image: '/work/residence-01.webp',
+    images: [
+      '/work/residence-01.webp',
+      '/work/residence-02.webp',
+      '/work/residence-03.webp',
+      '/work/residence-04.webp',
+      '/work/residence-05.webp',
+    ],
+    featured: true,
     order: 2,
     published: true,
   },
   {
-    title: 'Warm Minimal Living Room',
+    title: 'Warm Contemporary Home',
     category: 'Interior Look Development',
-    description: 'Material-driven interior with layered lighting and refined furniture composition.',
-    image: DEMO_IMAGES[1],
+    description:
+      'A collection of warm residential interiors, combining soft neutral finishes, wood detailing, bedroom furniture, a dining area and living spaces.',
+    software: 'Interior modelling · Materials · Lighting · Rendering',
+    image: '/work/home-01.webp',
+    images: [
+      '/work/home-01.webp',
+      '/work/home-02.webp',
+      '/work/home-03.webp',
+      '/work/home-04.webp',
+      '/work/home-05.webp',
+      '/work/home-06.webp',
+      '/work/home-07.webp',
+      '/work/home-08.webp',
+      '/work/home-09.webp',
+      '/work/home-10.webp',
+    ],
     featured: true,
     order: 3,
     published: true,
   },
   {
-    title: 'Open Kitchen Concept',
+    title: 'Teal Modular Kitchen',
     category: 'Interior Look Development',
-    description: 'Cabinetry detailing, natural light shafts and lifestyle-ready camera framing.',
-    image: DEMO_IMAGES[3],
+    description:
+      'A compact contemporary kitchen with teal cabinetry, dark counters, a herringbone backsplash and a connected breakfast counter.',
+    software: 'Kitchen visualisation · Cabinet detailing · Lighting',
+    image: '/work/kitchen-01.webp',
+    images: [
+      '/work/kitchen-01.webp',
+      '/work/kitchen-02.webp',
+      '/work/kitchen-03.webp',
+      '/work/kitchen-04.webp',
+      '/work/kitchen-05.webp',
+      '/work/kitchen-06.webp',
+      '/work/kitchen-07.webp',
+    ],
     featured: false,
     order: 4,
     published: true,
   },
   {
-    title: 'Hillside Pavilion',
+    title: 'SUNRISE Retail Counter',
     category: 'Environment & Set Dressing',
-    description: 'Environment dressing, topography and cinematic dusk lighting for a pavilion scene.',
-    image: DEMO_IMAGES[4],
+    description:
+      'A branded service counter concept using a deep green and yellow palette, bright interior lighting and multiple presentation angles.',
+    software: 'Commercial interior · Product-style detailing · Rendering',
+    image: '/work/sunrise-01.webp',
+    images: [
+      '/work/sunrise-01.webp',
+      '/work/sunrise-02.webp',
+      '/work/sunrise-03.webp',
+      '/work/sunrise-04.webp',
+      '/work/sunrise-05.webp',
+    ],
     featured: true,
     order: 5,
     published: true,
   },
   {
-    title: 'Boutique Lounge Atmosphere',
+    title: 'Performance Vehicle — 4-View Study',
     category: 'Walkthrough & Cinematic Still Frames',
-    description: 'Mood, materials and accent lighting developed for a boutique hospitality space.',
-    image: DEMO_IMAGES[5],
+    description:
+      'A dark, aggressive performance vehicle presented through four clean studio views: front three-quarter, top, front and rear three-quarter.',
+    software: 'Vehicle form · 3D presentation · Multi-view rendering',
+    image: '/work/vehicle-four-view-01.webp',
+    images: [
+      '/work/vehicle-four-view-01.webp',
+      '/work/vehicle-four-view-02.webp',
+      '/work/vehicle-four-view-03.webp',
+      '/work/vehicle-four-view-04.webp',
+    ],
     featured: false,
     order: 6,
     published: true,
@@ -98,13 +142,63 @@ async function seed() {
     {
       $set: {
         brand: 'DINESH.C',
-        role: '3D Artist · 3D Visualisation Artist',
-        headline: 'DESIGNING SPACES. BUILDING WORLDS.',
+        role: '3D Artist · Architectural Visualisation',
+        headline: 'SPACES SHAPED. THREE DIMENSIONS.',
         lead:
-          'I create architectural visualisations, realistic 3D scenes and immersive environments through modelling, materials, lighting and cinematic composition.',
-        heroImage: HERO_DEMO,
+          'I’m Dinesh C, a 3D Artist and Generalist creating architectural exteriors, residential interiors, commercial spaces and 3D vehicle presentations. I work across modelling, materials, lighting, environment setup and rendering.',
+        about:
+          'I’m a 3D Artist with experience in product visualisation and architectural/interior visualisation. My workflow includes understanding the brief, modelling, UV preparation, material creation, lighting, environment setup, camera composition and final rendering.',
+        aboutFocus:
+          'I enjoy combining technical accuracy with clear visual storytelling to create polished images and walkthroughs for client presentations.',
+        heroImage: HERO,
         phone: '+91 7200204059',
-        email: 'dammydinesh1@gmail.com',
+        email: 'dineshvisuals05@gmail.com',
+        location: 'Chennai, India',
+        skills: [
+          'Blender',
+          'Unreal Engine',
+          'D5 Render',
+          'SketchUp',
+          '3ds Max',
+          'Substance Painter',
+          'Substance Sampler',
+          'Gaea 2.0',
+          'Adobe Photoshop',
+          'After Effects',
+          'Premiere Pro',
+          'Environment Creation',
+          '3D Modelling',
+          'UVs & Texturing',
+          'Materials & Lighting',
+          'Keyframe Animation',
+        ],
+        experience: [
+          {
+            date: 'FEB 2025 — OCT 2026',
+            title: '3D Generalist',
+            company: 'Amora Media Production Pvt. Ltd.',
+            points: [
+              '3D visual tours, interior and exterior visualisation, renders and walkthroughs.',
+              'Produced realistic presentation imagery with attention to detail and accuracy.',
+              'Focused on immersive quality and polished visual communication.',
+            ],
+          },
+          {
+            date: 'SEP 2023 — OCT 2024',
+            title: 'Junior 3D Artist',
+            company: 'Zealous Service',
+            points: [
+              'Product visualisation assets, modelling optimisation, texturing, lighting and rendering.',
+              'Prepared production-ready assets for e-commerce and presentation use.',
+            ],
+          },
+        ],
+        education: [
+          {
+            title: 'B.Sc. Advanced Animation',
+            detail: 'Dr. M.G.R. Educational and Research Institute · 2023',
+          },
+        ],
       },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -113,7 +207,7 @@ async function seed() {
 
   await Project.deleteMany({});
   await Project.insertMany(sampleProjects);
-  console.log(`Seeded ${sampleProjects.length} projects mapped to live categories`);
+  console.log(`Seeded ${sampleProjects.length} projects with gallery renders`);
 
   console.log('Seed complete');
   process.exit(0);
