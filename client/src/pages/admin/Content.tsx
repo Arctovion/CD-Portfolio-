@@ -9,28 +9,34 @@ export default function Content() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [uploading, setUploading] = useState(false)
+  const [uploading, setUploading] = useState<'hero' | 'about' | null>(null)
 
   useEffect(() => {
     api
       .getContent()
       .then((data) => {
-        setContent(data)
+        setContent({
+          ...data,
+          aboutImage: data.aboutImage || '/work/about-portrait.webp',
+        })
         setSkillsText(data.skills.join(', '))
       })
       .catch((err) => setError(err.message))
   }, [])
 
-  async function onUpload(file?: File | null) {
+  async function onUpload(kind: 'hero' | 'about', file?: File | null) {
     if (!file || !content) return
-    setUploading(true)
+    setUploading(kind)
     try {
       const res = await api.uploadImage(file)
-      setContent({ ...content, heroImage: res.url })
+      setContent({
+        ...content,
+        ...(kind === 'hero' ? { heroImage: res.url } : { aboutImage: res.url }),
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
-      setUploading(false)
+      setUploading(null)
     }
   }
 
@@ -62,17 +68,23 @@ export default function Content() {
     return <p className="muted">{error || 'Loading content...'}</p>
   }
 
+  const founderPreview = `${(content.brand || 'DINESH.C')
+    .replace(/\./g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase()}. / ${(content.role || '3D ARTIST').split(/[·|]/)[0].trim().toUpperCase()}`
+
   return (
     <div>
       <h1 className="display" style={{ fontSize: '2rem', marginTop: 0 }}>
         Site Content
       </h1>
-      <p className="muted">Update hero copy, about text, skills and contact details.</p>
+      <p className="muted">Update hero copy, about text, founder panel and contact details.</p>
 
       <form className="panel admin-form" onSubmit={onSubmit}>
         <div className="row">
           <div className="field">
-            <label>Brand</label>
+            <label>Brand (shows on About left panel)</label>
             <input
               value={content.brand}
               onChange={(e) => setContent({ ...content, brand: e.target.value })}
@@ -86,6 +98,9 @@ export default function Content() {
             />
           </div>
         </div>
+        <p className="muted" style={{ margin: 0 }}>
+          About label preview: <strong>{founderPreview}</strong>
+        </p>
         <div className="field">
           <label>Headline</label>
           <input
@@ -144,8 +159,13 @@ export default function Content() {
 
         <label className="dropzone">
           <Upload size={18} style={{ marginBottom: 6 }} />
-          <div>{uploading ? 'Uploading hero image...' : 'Upload hero background photo'}</div>
-          <input type="file" accept="image/*" onChange={(e) => onUpload(e.target.files?.[0])} />
+          <div>{uploading === 'hero' ? 'Uploading hero image...' : 'Upload hero background photo'}</div>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => onUpload('hero', e.target.files?.[0])}
+            disabled={!!uploading}
+          />
         </label>
         {content.heroImage && (
           <div className="preview">
@@ -153,9 +173,30 @@ export default function Content() {
           </div>
         )}
 
+        <label className="dropzone">
+          <Upload size={18} style={{ marginBottom: 6 }} />
+          <div>
+            {uploading === 'about' ? 'Uploading about photo...' : 'Upload About / founder photo (left panel)'}
+          </div>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => onUpload('about', e.target.files?.[0])}
+            disabled={!!uploading}
+          />
+        </label>
+        {content.aboutImage && (
+          <div className="preview">
+            <img src={mediaUrl(content.aboutImage)} alt="About" />
+            <div className="muted" style={{ marginTop: 8 }}>
+              Label: {founderPreview}
+            </div>
+          </div>
+        )}
+
         {message && <div className="alert success">{message}</div>}
         {error && <div className="alert error">{error}</div>}
-        <button className="btn primary" disabled={saving || uploading}>
+        <button className="btn primary" disabled={saving || !!uploading}>
           {saving ? 'Saving...' : 'Save content'}
         </button>
       </form>

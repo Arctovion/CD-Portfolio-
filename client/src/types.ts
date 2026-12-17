@@ -48,6 +48,7 @@ export interface SiteContent {
   phone: string
   location: string
   heroImage: string
+  aboutImage: string
 }
 
 export interface Message {

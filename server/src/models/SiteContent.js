@@ -108,6 +108,7 @@ const siteContentSchema = new mongoose.Schema(
     phone: { type: String, default: '+91 7200204059' },
     location: { type: String, default: 'Maduravoyal, Chennai, India' },
     heroImage: { type: String, default: '' },
+    aboutImage: { type: String, default: '/work/about-portrait.webp' },
   },
   { timestamps: true }
 );

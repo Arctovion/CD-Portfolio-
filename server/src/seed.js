@@ -151,6 +151,7 @@ async function seed() {
         aboutFocus:
           'I enjoy combining technical accuracy with clear visual storytelling to create polished images and walkthroughs for client presentations.',
         heroImage: HERO,
+        aboutImage: '/work/about-portrait.webp',
         phone: '+91 7200204059',
         email: 'dineshvisuals05@gmail.com',
         location: 'Chennai, India',

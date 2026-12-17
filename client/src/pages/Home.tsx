@@ -82,6 +82,7 @@ const fallbackContent: SiteContent = {
   phone: '+91 7200204059',
   location: 'Chennai, India',
   heroImage: HERO_DEMO,
+  aboutImage: '/work/about-portrait.webp',
 }
 
 function projectImage(project: Project, index: number) {
@@ -370,23 +371,54 @@ export default function Home() {
 
         <section className="section" id="about">
           <div className="wrap-wide">
-            <Reveal>
-              <div className="section-head">
-                <div>
-                  <span className="num">04 / PROFILE</span>
-                  <h2>About the artist</h2>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="two-col about-grid">
-                <div>
+            <Reveal delay={0.05}>
+              <div className="about-layout">
+                <aside className="about-mark">
+                  <img
+                    className="about-photo"
+                    src={mediaUrl(content.aboutImage || '/work/about-portrait.webp')}
+                    alt={`${content.brand} portrait`}
+                    loading="lazy"
+                  />
+                  <span className="about-photo-label">
+                    {(content.brand || 'DINESH.C')
+                      .replace(/\./g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .trim()
+                      .toUpperCase()}
+                    . / {(content.role || '3D ARTIST').split(/[·|]/)[0].trim().toUpperCase()}
+                  </span>
+                </aside>
+
+                <div className="about-copy">
+                  <span className="num">02 / ABOUT ME</span>
+                  <h2 className="display about-title">From the first model to the final frame.</h2>
                   <p className="about-lead">{content.about}</p>
-                  <p className="muted">
-                    My process moves from understanding the design and building the model, to creating
-                    materials, setting the environment, shaping the lighting and delivering polished
-                    visuals that feel intentional and ready for stakeholders.
-                  </p>
+                  <p className="muted">{content.aboutFocus}</p>
+
+                  <div className="about-experience">
+                    {content.experience.map((job) => (
+                      <div className="experience-row" key={`${job.company}-${job.title}`}>
+                        <time>{job.date}</time>
+                        <div>
+                          <strong>
+                            {job.title} · {job.company}
+                          </strong>
+                          <span>{job.points[0]}</span>
+                        </div>
+                      </div>
+                    ))}
+                    {content.education.map((edu) => (
+                      <div className="experience-row" key={edu.title}>
+                        <time>{edu.detail.match(/\d{4}/)?.[0] || 'EDU'}</time>
+                        <div>
+                          <strong>{edu.title}</strong>
+                          <span>{edu.detail}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
                   <div className="about-contacts">
                     <a href={`mailto:${content.email}`}>
                       <Mail size={16} /> {content.email}
@@ -398,11 +430,6 @@ export default function Home() {
                       <MapPin size={16} /> {content.location}
                     </span>
                   </div>
-                </div>
-                <div className="focus-panel">
-                  <div className="eyebrow">Creative focus</div>
-                  <h3 className="display focus-title">Realism. Atmosphere. Storytelling.</h3>
-                  <p className="muted">{content.aboutFocus}</p>
                 </div>
               </div>
             </Reveal>
