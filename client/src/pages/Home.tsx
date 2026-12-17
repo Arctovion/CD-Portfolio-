@@ -258,7 +258,7 @@ export default function Home() {
             </Reveal>
           </div>
 
-          <div className="project-showcase">
+          <div className="project-showcase project-snap-stack">
             {projects.map((project, index) => {
               const gallery = galleryForProject(project)
               const cover = projectImage(project, index)
@@ -266,49 +266,51 @@ export default function Home() {
               const mini2 = gallery[2] ? mediaUrl(gallery[2]) : cover
               const count = gallery.length || 1
               return (
-                <Reveal key={project._id} delay={index * 0.04}>
-                  <article className="project-row">
-                    <div className="project-copy">
-                      <div className="project-number">
-                        {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-                      </div>
-                      <div className="project-type">{project.category}</div>
-                      <h3>{project.title}</h3>
-                      <p className="project-desc">{project.description}</p>
-                      {project.software && <div className="project-tools">{project.software}</div>}
-                      <button
-                        type="button"
-                        className="project-btn"
-                        onClick={() => setLightbox({ project, index: 0 })}
-                      >
-                        View all {count} renders <ArrowUpRight size={16} />
-                      </button>
+                <article
+                  key={project._id}
+                  className="project-row project-snap"
+                  style={{ zIndex: index + 1 }}
+                >
+                  <div className="project-copy">
+                    <div className="project-number">
+                      {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
                     </div>
-                    <div className="project-visual">
-                      <button
-                        type="button"
-                        className="project-main"
-                        onClick={() => setLightbox({ project, index: 0 })}
-                      >
-                        <img src={cover} alt={project.title} loading="lazy" />
-                      </button>
-                      <button
-                        type="button"
-                        className="project-mini"
-                        onClick={() => setLightbox({ project, index: Math.min(1, count - 1) })}
-                      >
-                        <img src={mini1} alt="" loading="lazy" />
-                      </button>
-                      <button
-                        type="button"
-                        className="project-mini"
-                        onClick={() => setLightbox({ project, index: Math.min(2, count - 1) })}
-                      >
-                        <img src={mini2} alt="" loading="lazy" />
-                      </button>
-                    </div>
-                  </article>
-                </Reveal>
+                    <div className="project-type">{project.category}</div>
+                    <h3>{project.title}</h3>
+                    <p className="project-desc">{project.description}</p>
+                    {project.software && <div className="project-tools">{project.software}</div>}
+                    <button
+                      type="button"
+                      className="project-btn"
+                      onClick={() => setLightbox({ project, index: 0 })}
+                    >
+                      View all {count} renders <ArrowUpRight size={16} />
+                    </button>
+                  </div>
+                  <div className="project-visual">
+                    <button
+                      type="button"
+                      className="project-main"
+                      onClick={() => setLightbox({ project, index: 0 })}
+                    >
+                      <img src={cover} alt={project.title} loading="lazy" />
+                    </button>
+                    <button
+                      type="button"
+                      className="project-mini"
+                      onClick={() => setLightbox({ project, index: Math.min(1, count - 1) })}
+                    >
+                      <img src={mini1} alt="" loading="lazy" />
+                    </button>
+                    <button
+                      type="button"
+                      className="project-mini"
+                      onClick={() => setLightbox({ project, index: Math.min(2, count - 1) })}
+                    >
+                      <img src={mini2} alt="" loading="lazy" />
+                    </button>
+                  </div>
+                </article>
               )
             })}
           </div>
